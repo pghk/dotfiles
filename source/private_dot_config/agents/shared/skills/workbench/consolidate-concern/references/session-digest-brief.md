@@ -1,6 +1,6 @@
 # Session digest brief
 
-Send this brief to one sub-agent per batch of sessions totalling up to about 150 KB of transcript (the size column of `sessions.py list`; a large session gets its own agent), with: the session ids, the absolute path of `scripts/sessions.py`, the repository root, `<orig>`, the paths file `.notes/<slug>/paths.txt`, the concern hypothesis, the questions the digest is meant to answer, and the output directory `.notes/<slug>/sessions/`. The agent writes one file per session and returns only the file paths.
+Send this brief to one sub-agent per batch of sessions totalling up to about 150 KB of transcript (the size column of `sessions.py list`; a large session gets its own agent), with: the session ids, the absolute path of `scripts/sessions.py`, the repository root, `<orig>`, the paths file `files/paths.txt` in the session folder, the concern hypothesis, the questions the digest is meant to answer, and the output directory `files/sessions/` in the session folder. The agent writes one file per session and returns only the file paths.
 
 ---
 
