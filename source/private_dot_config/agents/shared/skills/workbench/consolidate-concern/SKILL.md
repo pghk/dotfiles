@@ -14,7 +14,7 @@ The user is the authority on intent; evidence informs the conversation and settl
 ## Preconditions
 
 - The working tree is clean.
-- A check command runs in this worktree: the build and the tests for the layers the range touches. Prepare missing dependencies with [git-worktrees](../../git-worktrees/SKILL.md). If the check cannot run, stop, unless the user explicitly accepts a weaker one.
+- A check command passes at HEAD in this worktree: the build and the tests for the layers the range touches. Run it before step 1. Prepare missing dependencies with [git-worktrees](../../git-worktrees/SKILL.md). If the check cannot run or fails, stop, unless the user explicitly accepts a weaker one.
 - Run `git backup` and record the branch it prints as `<orig>`. The run rewrites the current branch; `<orig>` is the recovery point and the tree to match. Run every rebase with `--no-update-refs`; otherwise `rebase.updateRefs` moves `<orig>` along with the rewrite.
 
 ## 1. Intent
