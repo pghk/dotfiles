@@ -41,7 +41,8 @@ still appears with its description.
 Ask a question that arises within a discussion in prose, and let the user
 answer in chat. Use `ask_user` only once the chat text has presented the
 options and the context needed to choose between them; a plan to present
-them, in reasoning or a file, does not count.
+them, in reasoning or a file, does not count. Text emitted in the same response
+as the `ask_user` call is not shown before the dialog.
 
 ## Generated output
 
