@@ -31,22 +31,18 @@ Dispatch sub-agents with [references/classify-brief.md](references/classify-brie
 
 In one `git rebase -i <base>` walk, stop at each mixed commit and split it into its concern part followed by the remainder (`git reset HEAD^`, then stage by path, `git add -p`, or a line-level patch through `git apply --cached`). Each part keeps the original message, trimmed to its content.
 
-## 4. Gather
+## 4. Gather and advance
 
-Let `F` be the first concern commit. Move each later concern commit `C` back to the end of the block one adjacent swap at a time, so a conflict names the commit `N` that blocks it. On a conflict, `git rebase --abort`, and move `N` to before `F` instead, again one swap at a time. If that also conflicts, `N` is entangled with the block: split off its concern part, or absorb it into the concern when the settled intent covers it. Ask the user only when the intent does not decide.
+Run `python3 scripts/gather.py <base> <concern-sha>...` (`--help`). It reorders in memory, one adjacent swap at a time: each later concern commit moves back to the end of the block, a commit that blocks it moves to before the block, and the block then moves earlier until a swap conflicts. On `gathered`, adopt the result with `git reset --keep <result>`. On `entangled`, split off the reported commit's concern part, or absorb it into the concern when the settled intent covers it, then rerun. Ask the user only when the intent does not decide.
 
-## 5. Advance
-
-Move the block earlier past each commit before it, one swap at a time, until a swap conflicts or the block reaches `<base>`.
-
-## 6. Squash
+## 5. Squash
 
 Squash within the block until another merge would make a subject join two effects or make a commit unnecessarily large. Do not hunt for fixes, reversals or experiments; they fold in with the change they correct. Write the messages from the settled intent, following [commit](../../writing/commit/SKILL.md). Report narrower concerns whose commits stay interleaved as candidates for a run with the block as the range.
 
-## 7. Verify
+## 6. Verify
 
 1. `git diff <orig> HEAD` is empty.
-2. `git rebase --exec '<check>' <base>` passes. A failure is a dependency no conflict revealed: bisect it to the move that separated the commits and resolve it as in step 4.
+2. `git rebase --exec '<check>' <base>` passes. A failure is a dependency no conflict revealed: find the commit the failing one needs and resolve it as an entangled commit in step 4.
 3. Dispatch one sub-agent with [references/history-review-brief.md](references/history-review-brief.md). Fix each item it reports and re-run it until it reports nothing.
 
 Report the block's commits and `<orig>`. Leave `<orig>` in place.
