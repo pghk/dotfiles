@@ -27,11 +27,17 @@ Never argue yourself out of running a credible falsifying observation that can v
 
 Behavior-changing configuration is within testing scope. Human prose, prompts, skills, and other documentation receive purpose-appropriate review rather than manufactured red-green testing.
 
-This machine's `cat` and `sed` are BSD, not GNU: `cat` has no `-A`/`-e` (use `od -c`), and basic-regex `sed` has no `\|` alternation (use `sed -E`).
+This machine's `cat` is BSD, not GNU — it has no `-A`/`-e` flags. Use `od -c` to inspect invisible characters instead.
 
 ### Concern scope
 
 Read the checked-out branch name (`git branch --show-current`) and parse an issue tracker key from it (for example `RAV-17245` in `feature/RAV-17245-gallery`). When a task needs a scope for notes, output, or grouping, treat that key as the concern boundary. A branch with no key uses the branch name with `/` replaced by `-`.
+
+### Project notes (`.notes`)
+
+Each project's `<project>/.notes` is a symlink to a subfolder of the user's Obsidian vault (`~/Library/CloudStorage/OneDrive-VenturEdSolutions/Notes/<Project>`, for example `Hub`, `Admit`, `Enroll`). The vault is its own git repository, committed automatically by an Obsidian plugin, so everything written to `.notes` is version-controlled and read by the user as part of their notes. The project repository ignores `.notes`; the vault tracks it.
+
+`.notes` holds only deliberate, durable work products the user wants to keep and read (maps, PR descriptions, QA plans, manifests), under `.notes/<concern>/`. Scratch files, logs, probes, digests, and intermediate data belong in `/tmp` or the session folder, never the vault.
 
 ### Tool calls
 
