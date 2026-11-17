@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 Reduce the noise in `<base>..HEAD` on the current branch for one concern. Its commits are gathered into a contiguous block placed as early in the range as it can go, then squashed, so a regression lands with its fix and repeated versions, experiments and reversals collapse. One run consolidates one concern; run again on the remainder for the next.
 
-The user is the authority on intent; evidence informs the conversation and settles questions of fact. Splitting, reordering and squashing never change the final tree: `git diff <orig> HEAD` is empty after every step that rewrites history.
+The user is the authority on intent; evidence informs the conversation and settles questions of fact. Pruning, splitting, reordering and squashing never change the final tree: `git diff <orig> HEAD` is empty after every step that rewrites history.
 
 `<slug>` is the branch name with `/` replaced by `-`.
 
@@ -23,26 +23,30 @@ Orient cheaply: `git log --format='%h %s' <base>..HEAD`, `git diff --stat <base>
 
 Post a hypothesis of the prevailing concern — statement, intent and boundary, with the evidence for each — and settle it in [brainstorming](../../brainstorming/SKILL.md) rounds. Every later decision is measured against the settled boundary.
 
-## 2. Classify
+## 2. Prune
+
+Run `python3 scripts/prune.py <base>` (`--help`). It drops commits whose removal leaves the head tree unchanged, and strips paths created and deleted within the range. Adopt its result with `git reset --keep <result>`, and reword each commit it reports as shrunk to match its remaining content.
+
+## 3. Classify
 
 Dispatch sub-agents with [references/classify-brief.md](references/classify-brief.md), each with a batch of about 20 commits, fewer when diffs are large. Each commit comes back `in`, `out` or `mixed`, with the in-concern parts of a mixed commit. Take uncertain verdicts to the user with a recommendation.
 
-## 3. Split
+## 4. Split
 
 In one `git rebase -i <base>` walk, stop at each mixed commit and split it into its concern part followed by the remainder (`git reset HEAD^`, then stage by path, `git add -p`, or a line-level patch through `git apply --cached`). Each part keeps the original message, trimmed to its content.
 
-## 4. Gather and advance
+## 5. Gather and advance
 
 Run `python3 scripts/gather.py <base> <concern-sha>...` (`--help`). It reorders in memory, one adjacent swap at a time: each later concern commit moves back to the end of the block, a commit that blocks it moves to before the block, and the block then moves earlier until a swap conflicts. On `gathered`, adopt the result with `git reset --keep <result>`. On `entangled`, split off the reported commit's concern part, or absorb it into the concern when the settled intent covers it, then rerun. Ask the user only when the intent does not decide.
 
-## 5. Squash
+## 6. Squash
 
 Squash within the block until another merge would make a subject join two effects or make a commit unnecessarily large. Do not hunt for fixes, reversals or experiments; they fold in with the change they correct. Write the messages from the settled intent, following [commit](../../writing/commit/SKILL.md). Report narrower concerns whose commits stay interleaved as candidates for a run with the block as the range.
 
-## 6. Verify
+## 7. Verify
 
 1. `git diff <orig> HEAD` is empty.
-2. `git rebase --exec '<check>' <base>` passes. A failure is a dependency no conflict revealed: find the commit the failing one needs and resolve it as an entangled commit in step 4.
+2. `git rebase --exec '<check>' <base>` passes. A failure is a dependency no conflict revealed: find the commit the failing one needs and resolve it as an entangled commit in step 5.
 3. Dispatch one sub-agent with [references/history-review-brief.md](references/history-review-brief.md). Fix each item it reports and re-run it until it reports nothing.
 
 Report the block's commits and `<orig>`. Leave `<orig>` in place.

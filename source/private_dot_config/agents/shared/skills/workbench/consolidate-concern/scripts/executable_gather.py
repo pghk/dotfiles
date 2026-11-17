@@ -124,17 +124,21 @@ def advance(replay, seq, first, end):
     return seq, first, end, None
 
 
+def recommit(source, tree, parent):
+    """Commit tree on parent with source's author and message."""
+    name, email, date, msg = git("log", "-1", "--format=%an%x00%ae%x00%aI%x00%B", source).stdout.split("\x00", 3)
+    env = {"GIT_AUTHOR_NAME": name, "GIT_AUTHOR_EMAIL": email, "GIT_AUTHOR_DATE": date}
+    r = subprocess.run(["git", "commit-tree", tree, "-p", parent, "-F", "-"], input=msg,
+                       capture_output=True, text=True, env={**os.environ, **env})
+    if r.returncode:
+        sys.exit("commit-tree failed: " + r.stderr.strip())
+    return r.stdout.strip()
+
+
 def commit_chain(replay, base, seq):
     parent = git("rev-parse", base + "^{commit}").stdout.strip()
     for i, c in enumerate(seq):
-        tree, _ = replay.apply(seq[:i + 1])
-        name, email, date, msg = git("log", "-1", "--format=%an%x00%ae%x00%aI%x00%B", c).stdout.split("\x00", 3)
-        env = {"GIT_AUTHOR_NAME": name, "GIT_AUTHOR_EMAIL": email, "GIT_AUTHOR_DATE": date}
-        r = subprocess.run(["git", "commit-tree", tree, "-p", parent, "-F", "-"], input=msg,
-                           capture_output=True, text=True, env={**os.environ, **env})
-        if r.returncode:
-            sys.exit("commit-tree failed: " + r.stderr.strip())
-        parent = r.stdout.strip()
+        parent = recommit(c, replay.apply(seq[:i + 1])[0], parent)
     return parent
 
 
