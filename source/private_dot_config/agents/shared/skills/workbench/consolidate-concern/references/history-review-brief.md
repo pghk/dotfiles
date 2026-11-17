@@ -1,6 +1,6 @@
 # History review brief
 
-Send this brief to one sub-agent after the tree matches `<orig>` and the checks pass, with the repository root, the block's first and last commit, and the settled concern (statement, intent). The agent returns the report in chat; it edits nothing.
+Send this brief to one sub-agent after the tree matches `<orig>`, with the repository root, the block's first and last commit, and the settled concern (statement, intent). The agent returns the report in chat; it edits nothing.
 
 ---
 

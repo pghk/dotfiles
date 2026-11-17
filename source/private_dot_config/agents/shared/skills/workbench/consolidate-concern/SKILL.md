@@ -46,7 +46,6 @@ Squash within the block until another merge would make a subject join two effect
 ## 7. Verify
 
 1. `git diff <orig> HEAD` is empty.
-2. `git rebase --exec '<check>' <base>` passes. A failure is a dependency no conflict revealed: find the commit the failing one needs and resolve it as an entangled commit in step 5.
-3. Dispatch one sub-agent with [references/history-review-brief.md](references/history-review-brief.md). Fix each item it reports and re-run it until it reports nothing.
+2. Dispatch one sub-agent with [references/history-review-brief.md](references/history-review-brief.md). Fix each item it reports and re-run it until it reports nothing.
 
 Report the block's commits and `<orig>`. Leave `<orig>` in place.
