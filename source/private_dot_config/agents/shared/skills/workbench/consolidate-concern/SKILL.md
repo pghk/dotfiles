@@ -41,7 +41,7 @@ Move the block earlier past each commit before it, one swap at a time, until a s
 
 ## 6. Squash
 
-Squash within the block as far as meaning allows. Commits that carry one meaning become one commit; a split stays where squashing would conflate meanings or make a commit unnecessarily large. Do not hunt for fixes, reversals or experiments; they fold in with the change they correct. Write the messages from the settled intent, following [commit](../../writing/commit/SKILL.md). A later run moves this block only as a whole.
+Squash within the block until another merge would make a subject join two effects or make a commit unnecessarily large. Do not hunt for fixes, reversals or experiments; they fold in with the change they correct. Write the messages from the settled intent, following [commit](../../writing/commit/SKILL.md). Report narrower concerns whose commits stay interleaved as candidates for a run with the block as the range.
 
 ## 7. Verify
 

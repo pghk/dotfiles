@@ -14,6 +14,6 @@ Report under these headings, each item one line naming the commit by subject. Le
 
 **Reason missing.** The body states what the commit does but not the reason the intent gives for it, or states a weaker reason.
 
-**Conflated.** The commit carries changes with distinct meanings that a reviewer would read as separate.
+**Conflated.** The subject cannot name the commit's change without joining two effects.
 
 Do not review code quality or correctness; the checks did that. Do not propose rewording beyond naming the gap.
