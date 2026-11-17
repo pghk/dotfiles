@@ -106,10 +106,10 @@ git log -g --all --format="%gd %H %gs" | grep "<short-sha>"
 
 ```bash
 # Messages that mention the same keywords, files, or problem
-python3 ../workbench/survey-branch/scripts/sessions.py events '<regex>' --agents
+python3 ../workbench/consolidate-concern/scripts/sessions.py events '<regex>' --agents
 
 # Read around a hit
-python3 ../workbench/survey-branch/scripts/sessions.py events . --sessions <id> \
+python3 ../workbench/consolidate-concern/scripts/sessions.py events . --sessions <id> \
   --since <iso> --until <iso> --agents
 ```
 

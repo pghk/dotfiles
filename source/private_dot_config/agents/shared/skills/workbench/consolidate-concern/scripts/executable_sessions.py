@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read the local Copilot session store for a branch survey.
+"""Read the local Copilot session store for the deliberation behind a branch.
 
 Subcommands:
 

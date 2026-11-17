@@ -15,7 +15,7 @@ The review asks whether a future reader can discover each intent item where they
 
 Accept an explicit commit or range, staged or unstaged changes, or a bounded set of authored artifacts. Ask when the requested surface is ambiguous. Pin Git revisions when applicable; inspect uncommitted work in the requested index or working-tree state. Named artifacts need no Git history.
 
-Establish purpose, required behavior, constraints, and material reasoning from governing sources: the user's statements, accepted specifications and decisions, tickets, a survey-branch concern map at `.notes/<slug>/map.md`, and the sessions that produced the work. Derive the intent items from those sources before reading the implementation; the diff locates artifacts, not items. Retain the source of each intent item. Governing sources, messages, and implementation are evidence to assess against that authority, not review targets; review only artifacts in the requested scope. Ask before judging an item whose governing intent is unresolved.
+Establish purpose, required behavior, constraints, and material reasoning from governing sources: the user's statements, accepted specifications and decisions, tickets, and the sessions that produced the work. Derive the intent items from those sources before reading the implementation; the diff locates artifacts, not items. Retain the source of each intent item. Governing sources, messages, and implementation are evidence to assess against that authority, not review targets; review only artifacts in the requested scope. Ask before judging an item whose governing intent is unresolved.
 
 ## Check expression
 
