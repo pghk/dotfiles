@@ -16,4 +16,4 @@ Report under these headings, each item one line naming the commit by subject. Le
 
 **Conflated.** The subject cannot name the commit's change without joining two effects.
 
-Do not review code quality or correctness; the checks did that. Do not propose rewording beyond naming the gap.
+Do not review code quality or correctness; the tests did that. Do not propose rewording beyond naming the gap.
