@@ -4,7 +4,7 @@ description: >
   Commit message conventions and the mechanics of writing or rewriting them. Use when composing, rewording, squashing, or amending a message, including commits made on your own initiative.
 ---
 
-Apply [Express Intent](../../principles/principle-express-intent/SKILL.md) when selecting the reasoning a message needs. The subject identifies the change for a reader scanning many commits: its kind and the area it touches. The body gives a self-contained explanation for someone examining the changed code: what effect the change has on the system, and why it belongs there. Keep it brief and plain.
+Apply [Express Intent](../../principles/principle-express-intent/SKILL.md) when selecting the reasoning a message needs. The subject identifies the change for a reader scanning many commits: its kind and the area it touches. The body gives a self-contained explanation for someone examining the changed code: what effect the change has on the system and, when known, why it belongs there. Keep it brief and plain.
 
 ## Rules
 
@@ -13,7 +13,7 @@ Apply [Express Intent](../../principles/principle-express-intent/SKILL.md) when 
 - `<gitmoji> <imperative summary>`
 - Capitalize first word after emoji
 - Complete the sentence "If merged, this commit will..." with an imperative phrase
-- Say what the change does and why, in the shape of its kind, as far as it fits: a fix as "fix a bug where <actual> would occur when <repro>", a feature as "add <capability> allowing <process>, so that <benefit>"
+- Say what the change does, in the shape of its kind: a fix names the failure and triggering condition; a feature names the capability and intended use
 - Name the purpose and affected area at the coarsest level that stays true. Put supporting detail in the body
 - ≤50 chars when possible, hard cap 72
 - No trailing period
@@ -22,9 +22,9 @@ Apply [Express Intent](../../principles/principle-express-intent/SKILL.md) when 
 **Body (if needed):**
 
 - Include when the change needs explanation beyond a brief summary; skip when it doesn't
-- **Make the change the actor in the body's opening sentence.** Explain what it enables, prevents, or makes easier, and connect that effect to why the change exists. Describe unwanted behavior as the problem that effect addresses
+- **Make the change the actor in the body's opening sentence.** Explain its concrete effect: what it enables, prevents, or changes
 - Follow with details that explain how the effect is achieved. Include concrete diagnostics and implementation details where they support the explanation; leave inventories of edits and restatements of changed documentation or tests to the diff
-- The benefit is a task the reader performs or a failure they stop seeing, not the existence of what the change adds: "so that support staff can resend an invitation without engineering help", not "so that invitations have a resend action"
+- Include the motivating reason when supported by the request, accepted decisions, or recovered context. Distinguish that reason from consequences established by the implementation or observation. When motivation is unknown, describe the effect without supplying a benefit
 - Describe undesired behavior in terms a reader would recognize. For a fix, add regression provenance when known, tied to what the fix addresses. Where a ticket or issue exists, carry only what a reader holding it still lacks
 - State behaviour a reader would see change outside the subject's scope, keeping the change as the actor ("It also amends …"). If nothing observable changes elsewhere, say nothing
 - Claim only the effect the change itself has. When the outcome depends on the caller, say what the change allows them to do
@@ -44,7 +44,7 @@ The check also flags stale route names and recognizes explicit
 uncaptured entries.
 ```
 
-**Check the draft:** Read the body's first sentence without the subject or later sentences. Identify what this change accomplishes and why it matters; both must be clear from that sentence. If either is missing, rewrite the opening before committing. Then read the whole body: distinguish behavior that motivates the change from behavior it establishes, retain details that support the explanation, and state every observable change outside the subject's scope.
+**Check the draft:** Read the body's first sentence without the subject or later sentences; its concrete effect must be clear. For each claimed benefit, identify what changed, how that change produces the benefit, and what supports that connection. If the explanation also fits the unchanged behavior, make the claim more specific or remove it. Then read the whole body: distinguish behavior that motivates the change from behavior it establishes, retain details that support the explanation, and state every observable change outside the subject's scope.
 
 **Auto-Clarity**
 
@@ -58,7 +58,7 @@ When preparing an unpublished feature branch for publication:
 - Keep fixes for problems that predate the feature as separate commits
 - Drop temporary plans and execution-evidence commits unless they are explicitly part of the deliverable
 
-After squash, fixup, or reorder, reread every surviving message against its final combined diff. Remove rationale about code the resulting commit does not contain, and any account of the development process.
+When splitting or rewording commits, or after squash, fixup, or reorder, reread every surviving message against its final diff. Treat inherited explanations as claims to recheck, not evidence. Preserve supported reasons that still apply to the resulting commit; narrow or remove claims whose support is unavailable. Remove rationale about code the resulting commit does not contain, and any account of the development process.
 
 **Multi-line commit invocation**
 
