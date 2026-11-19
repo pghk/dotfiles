@@ -83,6 +83,54 @@ def snippet(text, width=70):
     return text if len(text) <= width else text[: width - 1] + "…"
 
 
+def find_flags(calls, agents, checkpoints):
+    """Avoidable-cost findings as dicts of kind, nano (AIU affected) and detail, costliest first."""
+    total = sum(c["total_nano_aiu"] for c in calls)
+    actors = defaultdict(lambda: {"nano": 0, "model": ""})
+    for c in calls:
+        actor = actors[c["agent_id"] or "MAIN"]
+        actor["nano"] += c["total_nano_aiu"]
+        actor["model"] = c["model"]
+    flags = []
+    for key, a in actors.items():
+        info = agents.get(key)
+        if info and info["model_source"] == "session_inheritance" and a["model"].startswith("claude-opus"):
+            flags.append({"kind": "opus_inherited", "nano": a["nano"], "detail": (
+                f"Subagent `{key[:8]}` ({info['type']}: {snippet(info['description'], 50)}) inherited "
+                f"{a['model']} and cost {aiu(a['nano']):,.0f} AIU ({a['nano'] / total:.0%}). "
+                "Pass an explicit `model`, or set a `/subagents` preference for that agent type.")})
+    last_end, expired = {}, []
+    for c in calls:
+        key = c["agent_id"] or "MAIN"
+        finished = parse_time(c["created_at"]).timestamp()
+        gap = finished - c["duration_ms"] / 1000 - last_end[key] if key in last_end else 0
+        if c["cache_write_tokens"] >= BIG_WRITE_TOKENS and gap > IDLE_SECONDS:
+            expired.append((c["total_nano_aiu"], c["turn_index"], key, c["cache_write_tokens"], gap))
+        last_end[key] = finished
+    if expired:
+        cost, turn, key, written, gap = max(expired)
+        flags.append({"kind": "idle_cache_rewrite", "nano": sum(e[0] for e in expired), "detail": (
+            f"{len(expired)} calls re-wrote {sum(e[3] for e in expired):,} tokens of context after an idle gap "
+            f"over {IDLE_SECONDS // 60} min (cache likely expired); those calls cost {aiu(sum(e[0] for e in expired)):,.0f} AIU in total. "
+            f"Worst: turn {turn} ({'main' if key == 'MAIN' else key[:8]}), {written:,} tokens after {gap / 60:.0f} min.")})
+    main_calls = [c for c in calls if not c["agent_id"]]
+    peak = max((c["input_tokens"] for c in main_calls), default=0)
+    if peak >= BIG_CONTEXT_TOKENS and not checkpoints:
+        flags.append({"kind": "uncompacted_context", "nano": sum(c["total_nano_aiu"] for c in main_calls), "detail": (
+            f"Main context peaked at {peak:,} tokens with no checkpoint; consider `/compact` or a fresh session.")})
+    per_turn = defaultdict(lambda: [0, 0])
+    for c in calls:
+        entry = per_turn[(c["agent_id"], c["turn_index"])]
+        entry[0] += 1
+        entry[1] += c["total_nano_aiu"]
+    for (agent, turn), (n, nano) in sorted(per_turn.items(), key=lambda kv: -kv[1][0])[:3]:
+        if n >= CALL_LOOP_THRESHOLD:
+            flags.append({"kind": "call_loop", "nano": nano, "detail": (
+                f"{'Main' if not agent else 'Subagent ' + agent[:8]} made {n} calls in turn {turn}; "
+                "check for loops or over-broad scope.")})
+    return sorted(flags, key=lambda f: -f["nano"])
+
+
 def list_sessions(db, limit):
     rows = db.execute(
         "SELECT s.id, s.updated_at, s.branch, s.summary, COALESCE(SUM(e.total_nano_aiu), 0) nano "
@@ -201,37 +249,8 @@ def main():
 
     # Avoidable-cost flags
     print("\n## Flags\n")
-    flags = []
-    for key, a in actors.items():
-        info = agents.get(key)
-        if info and info["model_source"] == "session_inheritance" and a["model"].startswith("claude-opus"):
-            flags.append(f"Subagent `{key[:8]}` ({info['type']}: {snippet(info['description'], 50)}) inherited "
-                         f"{a['model']} and cost {aiu(a['nano']):,.0f} AIU ({a['nano'] / total:.0%}). "
-                         "Pass an explicit `model`, or set a `/subagents` preference for that agent type.")
-    last_end, expired = {}, []
-    for c in calls:
-        key = c["agent_id"] or "MAIN"
-        finished = parse_time(c["created_at"]).timestamp()
-        gap = finished - c["duration_ms"] / 1000 - last_end[key] if key in last_end else 0
-        if c["cache_write_tokens"] >= BIG_WRITE_TOKENS and gap > IDLE_SECONDS:
-            expired.append((c["total_nano_aiu"], c["turn_index"], key, c["cache_write_tokens"], gap))
-        last_end[key] = finished
-    if expired:
-        cost, turn, key, written, gap = max(expired)
-        flags.append(f"{len(expired)} calls re-wrote {sum(e[3] for e in expired):,} tokens of context after an idle gap "
-                     f"over {IDLE_SECONDS // 60} min (cache likely expired); those calls cost {aiu(sum(e[0] for e in expired)):,.0f} AIU in total. "
-                     f"Worst: turn {turn} ({'main' if key == 'MAIN' else key[:8]}), {written:,} tokens after {gap / 60:.0f} min.")
-    peak = max((c["input_tokens"] for c in calls if not c["agent_id"]), default=0)
-    if peak >= BIG_CONTEXT_TOKENS and not checkpoints:
-        flags.append(f"Main context peaked at {peak:,} tokens with no checkpoint; consider `/compact` or a fresh session.")
-    per_turn_calls = defaultdict(int)
-    for c in calls:
-        per_turn_calls[(c["agent_id"], c["turn_index"])] += 1
-    for (agent, turn), n in sorted(per_turn_calls.items(), key=lambda kv: -kv[1])[:3]:
-        if n >= CALL_LOOP_THRESHOLD:
-            flags.append(f"{'Main' if not agent else 'Subagent ' + agent[:8]} made {n} calls in turn {turn}; "
-                         "check for loops or over-broad scope.")
-    print("\n".join(f"- {f}" for f in flags) if flags else "None found.")
+    flags = find_flags(calls, agents, checkpoints)
+    print("\n".join(f"- {f['detail']}" for f in flags) if flags else "None found.")
 
     # Trend
     if args.trend:
