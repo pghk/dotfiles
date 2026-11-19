@@ -252,7 +252,7 @@ class EvidenceTests(unittest.TestCase):
                 return str(self.root)
             return original_run(*arguments)
 
-        with patch("gather.run", side_effect=commands):
+        with patch("gather.run", side_effect=commands), patch("gather.usage_activity", return_value={}):
             evidence = gather.collect(DAY, database, [], "self")
 
         self.assertEqual(evidence["warnings"], [])
@@ -288,6 +288,35 @@ class EvidenceTests(unittest.TestCase):
 
         self.assertEqual(today["jira"], output)
         self.assertIsNone(earlier["jira"])
+
+    def test_usage_counts_only_the_days_calls_and_flags_cache_rewrites_after_idle_gaps(self):
+        path = self.directory / "usage.db"
+        columns = "(session_id, turn_index, agent_id, model, input_tokens, cache_write_tokens, total_nano_aiu, duration_ms, created_at)"
+        with closing(sqlite3.connect(path)) as db, db:
+            db.executescript(
+                "CREATE TABLE sessions (id TEXT, branch TEXT, summary TEXT);"
+                "CREATE TABLE checkpoints (session_id TEXT, created_at TEXT);"
+                f"CREATE TABLE assistant_usage_events {columns};"
+            )
+            db.execute("INSERT INTO sessions VALUES ('work', 'RAV-123/dev', 'work summary')")
+            db.executemany(f"INSERT INTO assistant_usage_events {columns} VALUES (?, 1, ?, ?, 1000, ?, ?, 1000, ?)", [
+                ("work", None, "claude-sonnet-5.5", 0, 2e9, "2026-10-28T14:00:00Z"),
+                ("work", None, "claude-sonnet-5.5", 150000, 3e9, "2026-10-28T14:30:00Z"),
+                ("work", "sub", "gpt-5.3-codex", 0, 1e9, "2026-10-28T14:31:00Z"),
+                ("work", None, "claude-sonnet-5.5", 0, 50e9, "2026-10-28T03:59:59Z"),
+                ("work", None, "claude-sonnet-5.5", 0, 50e9, "2026-10-29T04:00:00Z"),
+                ("self", None, "claude-sonnet-5.5", 0, 50e9, "2026-10-28T14:00:00Z"),
+            ])
+
+        usage = gather.usage_activity(path, DAY, "self")
+
+        self.assertEqual(
+            (usage["total_aiu"], usage["main_aiu"], usage["subagent_aiu"]), (6, 5, 1),
+        )
+        self.assertEqual(usage["by_model"], {"claude-sonnet-5.5": 5, "gpt-5.3-codex": 1})
+        session = usage["top_sessions"][0]
+        self.assertEqual((session["id"], session["branch"], session["aiu"]), ("work", "RAV-123/dev", 6))
+        self.assertEqual([(f["kind"], f["aiu"]) for f in session["flags"]], [("idle_cache_rewrite", 3)])
 
     def test_unavailable_source_is_partial_evidence_not_a_clean_bill_of_health(self):
         with patch("gather.atuin_activity", return_value=[]):

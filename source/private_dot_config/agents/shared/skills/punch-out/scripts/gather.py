@@ -10,9 +10,12 @@ from pathlib import Path
 import re
 import sqlite3
 import subprocess
+import sys
 
 REQUEST_CHARS = 200
 REPLY_CHARS = 600
+TOP_USAGE_SESSIONS = 3
+SESSION_COST_SCRIPTS = Path.home() / ".copilot/skills/session-cost/scripts"
 
 
 def run(*arguments):
@@ -224,6 +227,67 @@ def repository_evidence(root, start, end, session_branches=()):
     }
 
 
+def usage_activity(database, day, excluded):
+    """The day's AI credit spend, with avoidable-cost flags for its costliest sessions."""
+    sys.path.insert(0, str(SESSION_COST_SCRIPTS))
+    try:
+        import session_cost
+    finally:
+        sys.path.remove(str(SESSION_COST_SCRIPTS))
+    with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        db.row_factory = sqlite3.Row
+        calls = db.execute(
+            """
+            SELECT session_id, turn_index, agent_id, model, input_tokens, cache_write_tokens,
+                   total_nano_aiu, duration_ms, created_at
+            FROM assistant_usage_events
+            WHERE date(created_at, 'localtime') = ? AND session_id != ?
+            ORDER BY created_at
+            """,
+            (day.isoformat(), excluded),
+        ).fetchall()
+        by_session = {}
+        for call in calls:
+            by_session.setdefault(call["session_id"], []).append(call)
+        costliest = sorted(
+            by_session, key=lambda identifier: -sum(c["total_nano_aiu"] for c in by_session[identifier]),
+        )[:TOP_USAGE_SESSIONS]
+        top_sessions = []
+        for identifier in costliest:
+            session_calls = by_session[identifier]
+            branch, summary = db.execute(
+                "SELECT branch, summary FROM sessions WHERE id = ?", (identifier,),
+            ).fetchone() or (None, None)
+            checkpoints = [row[0] for row in db.execute(
+                "SELECT created_at FROM checkpoints WHERE session_id = ? "
+                "AND date(created_at, 'localtime') = ?", (identifier, day.isoformat()),
+            )]
+            flags = session_cost.find_flags(
+                session_calls, session_cost.load_agents(identifier), checkpoints,
+            )
+            top_sessions.append({
+                "id": identifier, "branch": branch, "summary": summary,
+                "aiu": session_cost.aiu(sum(c["total_nano_aiu"] for c in session_calls)),
+                "flags": [
+                    {"kind": flag["kind"], "aiu": session_cost.aiu(flag["nano"]), "detail": flag["detail"]}
+                    for flag in flags
+                ],
+            })
+    by_model = {}
+    for call in calls:
+        by_model[call["model"]] = by_model.get(call["model"], 0) + call["total_nano_aiu"]
+    main_nano = sum(c["total_nano_aiu"] for c in calls if not c["agent_id"])
+    total_nano = sum(by_model.values())
+    return {
+        "total_aiu": session_cost.aiu(total_nano),
+        "main_aiu": session_cost.aiu(main_nano),
+        "subagent_aiu": session_cost.aiu(total_nano - main_nano),
+        "by_model": {model: session_cost.aiu(nano) for model, nano in sorted(by_model.items(), key=lambda kv: -kv[1])},
+        "sessions": len(by_session),
+        "top_sessions": top_sessions,
+    }
+
+
 def collect(day, database, paths, excluded):
     start = datetime.combine(day, time.min).astimezone()
     end = datetime.combine(day + timedelta(days=1), time.min).astimezone()
@@ -231,14 +295,15 @@ def collect(day, database, paths, excluded):
         "date": day.isoformat(), "start": start.isoformat(), "end": end.isoformat(),
         "collected_at": datetime.now().astimezone().isoformat(), "warnings": [],
     }
-    for name, gather in (
-        ("shell", lambda: atuin_activity(day)),
-        ("sessions", lambda: session_activity(database, day, excluded)),
+    for name, gather, fallback in (
+        ("shell", lambda: atuin_activity(day), []),
+        ("sessions", lambda: session_activity(database, day, excluded), []),
+        ("usage", lambda: usage_activity(database, day, excluded), None),
     ):
         try:
             evidence[name] = gather()
-        except (OSError, subprocess.CalledProcessError, sqlite3.Error, ValueError) as error:
-            evidence[name] = []
+        except (OSError, subprocess.CalledProcessError, sqlite3.Error, ValueError, ImportError) as error:
+            evidence[name] = fallback
             evidence["warnings"].append(f"{name}: {error}")
     if day == date.today():
         try:
