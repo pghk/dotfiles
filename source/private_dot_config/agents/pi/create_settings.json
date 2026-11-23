@@ -1,0 +1,8 @@
+{
+  "theme": "dark",
+  "packages": [
+    "npm:pi-subagents",
+    "npm:pi-web-access"
+  ],
+  "shellCommandPrefix": "export GIT_EDITOR=true"
+}
