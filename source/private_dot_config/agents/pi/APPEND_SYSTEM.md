@@ -12,7 +12,7 @@ Build `workflowScript` task prose as an array joined with `"\n"`. Do not embed M
 
 List agent capabilities once per session, not once per dispatch. The roster does not change between dispatches, and each listing costs a turn that is then billed for the rest of the run.
 
-When independent review is warranted, use `task-reviewer` for scoped review and `reviewer` for broad review or final-fix review. Use `oracle` for material architecture decisions. Reviewer selection is conditional on the active work method and risk, not tied to delegated plan execution. Review dispatches name the exact repository, immutable target/source or bounded artifact, acceptance authority, requested depth, and expected output; point to stable paths instead of copying session history.
+When independent review is warranted, use `reviewer` for scoped, broad, or final-fix review. Use `oracle` for material architecture decisions. Reviewer selection is conditional on the active work method and risk, not tied to delegated plan execution. Review dispatches name the exact repository, immutable target/source or bounded artifact, acceptance authority, requested depth, and expected output; point to stable paths instead of copying session history.
 
 ## Custom Pi Extensions
 
