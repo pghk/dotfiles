@@ -3,7 +3,9 @@
 
 The section body is read from stdin. A missing note is created bare. An existing
 section is replaced through the next level-one or level-two heading; otherwise
-the section is appended. The rest of the note is left unchanged.
+the section is appended. With --append the section is added at the end of the
+note whether or not a section of that title exists. The rest of the note is left
+unchanged.
 """
 
 import argparse
@@ -45,10 +47,10 @@ def headings(lines):
             yield index, len(heading.group(1)), heading.group(2) or ""
 
 
-def write_section(text, title, body):
+def write_section(text, title, body, append=False):
     lines = text.splitlines()
     found = list(headings(lines))
-    matches = [index for index, level, name in found if level == 2 and name == title]
+    matches = [] if append else [index for index, level, name in found if level == 2 and name == title]
     if len(matches) > 1:
         raise ValueError(f"The note has {len(matches)} '## {title}' sections; merge them first.")
     section = [f"## {title}", "", *body.strip().splitlines()]
@@ -66,6 +68,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", type=date.fromisoformat, default=date.today(), help="YYYY-MM-DD; defaults to today")
     parser.add_argument("--section", required=True, help="Level-two heading title, such as Summary")
+    parser.add_argument("--append", action="store_true", help="Add the section at the end of the note without replacing an existing one")
     args = parser.parse_args()
     try:
         body = sys.stdin.read()
@@ -76,7 +79,7 @@ def main():
         path = note_path(args.date)
         created = not path.exists()
         original = "" if created else path.read_text(encoding="utf-8")
-        updated = write_section(original, args.section, body)
+        updated = write_section(original, args.section, body, args.append)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(updated, encoding="utf-8")
     except (OSError, ValueError) as error:

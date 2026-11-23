@@ -15,7 +15,7 @@ python3 <skill-dir>/scripts/section.py --date YYYY-MM-DD --section Summary <<'EO
 EOF
 ```
 
-The script creates a bare note when none exists, replaces the named section through the next level-one or level-two heading, or appends it when absent. The rest of the note is unchanged. The body must not contain level-one or level-two headings. Replacing discards the section's current body, so read the note first when that content should be kept.
+The script creates a bare note when none exists, replaces the named section through the next level-one or level-two heading, or appends it when absent. The rest of the note is unchanged. The body must not contain level-one or level-two headings. Replacing discards the section's current body, so read the note first when that content should be kept. Pass `--append` to add the section at the end of the note beside any existing section of that title, leaving the existing content intact.
 
 The script prints the note path and whether it was created, updated, or unchanged. On failure, report its error and leave the note alone.
 
