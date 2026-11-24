@@ -5,6 +5,8 @@ from datetime import date
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -51,7 +53,7 @@ class SessionEvidenceTests(unittest.TestCase):
             "content": [{"type": "text", "text": text}], "usage": {"cost": {"total": cost}},
         }}
 
-    def collect(self, excluded="", day=DAY):
+    def collect(self, excluded=None, day=DAY):
         return collect.collect(day, self.root, excluded)
 
     def test_sessions_use_the_days_messages_and_interaction_windows_not_the_whole_session(self):
@@ -103,13 +105,37 @@ class SessionEvidenceTests(unittest.TestCase):
 
         self.assertEqual([session["id"] for session in sessions], ["other"])
 
-    def test_todays_collection_without_a_current_session_is_partial(self):
+    def test_todays_collection_with_an_unidentified_current_session_is_partial(self):
+        for excluded in (None, "unknown-id"):
+            with self.subTest(excluded=excluded), patch("collect.date") as today:
+                today.today.return_value = DAY
+                evidence = collect.collect(DAY, self.root, excluded)
+
+                self.assertEqual(evidence["status"], "partial")
+                self.assertIn("current session", evidence["warnings"][0])
+
+    def test_cli_distinguishes_an_unidentified_session_from_an_explicit_empty_exclusion(self):
+        environment = os.environ.copy()
+        environment.pop("PI_SESSION_ID", None)
+        command = [sys.executable, collect.__file__, "--sessions-dir", str(self.root),
+                   "--output", str(self.root / "evidence.json")]
+        for flags, expected_exit, expected_status in (([], 1, "partial"), (["--exclude-session", ""], 0, "complete")):
+            with self.subTest(flags=flags):
+                result = subprocess.run(command + flags, env=environment, capture_output=True, text=True)
+
+                self.assertEqual(result.returncode, expected_exit, result.stderr)
+                evidence = json.loads((self.root / "evidence.json").read_text())
+                self.assertEqual(evidence["status"], expected_status)
+
+    def test_an_explicit_empty_exclusion_collects_other_harness_activity_without_a_warning(self):
+        self.session("work", [self.user("a", "2026-10-28T14:00:00Z", "request")])
         with patch("collect.date") as today:
             today.today.return_value = DAY
             evidence = collect.collect(DAY, self.root, "")
 
-        self.assertEqual(evidence["status"], "partial")
-        self.assertIn("current session", evidence["warnings"][0])
+        self.assertEqual(evidence["status"], "complete")
+        self.assertEqual([session["id"] for session in evidence["data"]["sessions"]], ["work"])
+        self.assertEqual(evidence["warnings"], [])
 
     def test_a_missing_sessions_directory_is_partial_evidence(self):
         evidence = collect.collect(DAY, self.root / "missing", "")

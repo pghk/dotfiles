@@ -1,6 +1,6 @@
-"""Behavior of scripts/sessions.py against a fixture session store.
+"""Behavior of the Copilot session reader against a fixture session store.
 
-Run from the skill root: python3 -m unittest discover -s tests
+Run from the skill root: python3 -m unittest discover -s scripts/copilot
 """
 import os
 import sqlite3
@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 
-SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts", "sessions.py")
+SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sessions.py")
 
 
 class SessionsTest(unittest.TestCase):

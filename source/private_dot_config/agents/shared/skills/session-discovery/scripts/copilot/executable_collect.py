@@ -12,7 +12,7 @@ import sys
 REQUEST_CHARS = 200
 REPLY_CHARS = 600
 TOP_USAGE_SESSIONS = 3
-SESSION_COST_SCRIPTS = Path(__file__).resolve().parents[2] / "session-cost" / "scripts"
+SESSION_COST_SCRIPTS = Path(__file__).resolve().parents[5] / "copilot" / "skills" / "session-cost" / "scripts"
 
 
 def connect(database):

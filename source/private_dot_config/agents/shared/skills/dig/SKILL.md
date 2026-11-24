@@ -104,20 +104,14 @@ git log -g --all --format="%gd %H %gs" | grep "<short-sha>"
 
 ### 5. Search session history
 
-```bash
-# Messages that mention the same keywords, files, or problem
-python3 ../workbench/consolidate-concern/scripts/sessions.py events '<regex>' --agents
-
-# Read around a hit
-python3 ../workbench/consolidate-concern/scripts/sessions.py events . --sessions <id> \
-  --since <iso> --until <iso> --agents
-```
-
-Search events rather than the session store: the store's turns can stop at
-a session's first summary and omit subagent work. Start narrow; widen if
-needed. Session messages and approved plans
-(`~/.copilot/session-state/<id>/plan.md`) often hold the reasoning that
-never made it into a commit message.
+Load [session-discovery](../session-discovery/SKILL.md) and search all supported
+sources in scope for the same keywords, files, problem and referenced SHAs.
+Use commit dates, branches and working directories to narrow candidates,
+then widen when their metadata is incomplete. Read bounded conversation
+windows around hits, including user corrections, subsequent agreement,
+relevant plans and delegated work. Retain source-qualified session and entry
+references for the hop chain; conversation often holds reasoning that never
+made it into a commit message.
 
 ### 6. Check stash / WIP entries
 

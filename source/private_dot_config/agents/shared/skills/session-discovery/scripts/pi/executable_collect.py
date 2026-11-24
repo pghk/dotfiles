@@ -169,7 +169,7 @@ def collect(day, root, excluded):
         return evidence
     sessions = load_sessions(root, start)
     skipped = excluded_paths(sessions, excluded) if excluded else set()
-    if day == date.today() and not skipped:
+    if day == date.today() and excluded != "" and not skipped:
         evidence["status"] = "partial"
         evidence["warnings"].append("sessions: the current session was not identified, so it is included")
     records, calls = collect_day(sessions, attribute(sessions, skipped), day)
@@ -187,8 +187,8 @@ def main():
     )
     parser.add_argument("--date", type=date.fromisoformat, default=date.today())
     parser.add_argument(
-        "--exclude-session", default=os.environ.get("PI_SESSION_ID", ""),
-        help="Current session ID, still accruing; defaults to $PI_SESSION_ID",
+        "--exclude-session", default=os.environ.get("PI_SESSION_ID"),
+        help="Current session ID; defaults to $PI_SESSION_ID. Pass an empty string to exclude none.",
     )
     parser.add_argument("--sessions-dir", type=Path, default=sessions_root())
     parser.add_argument("--output", type=Path, required=True, help="Evidence JSON file")

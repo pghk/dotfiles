@@ -1,24 +1,21 @@
 # Session digest brief
 
-Send this brief to one sub-agent per batch of sessions totalling up to about 150 KB of transcript (the size column of `sessions.py list`; a large session gets its own agent), with: the session ids, the absolute path of `scripts/sessions.py`, the repository root, `<orig>`, the paths file `files/paths.txt` in the session folder, the concern hypothesis, the questions the digest is meant to answer, and the output directory `files/sessions/` in the session folder. The agent writes one file per session and returns only the file paths.
+Send this brief to one sub-agent per batch of about 150 KB of relevant conversation, with: source-qualified session IDs, record locations and bounded reading scopes, the absolute path of [session-discovery](../../../session-discovery/SKILL.md), the repository root, `<orig>`, the paths file `files/paths.txt` in the session folder, the concern hypothesis, the questions the digest is meant to answer, and the output directory `files/sessions/` in the session folder. Split large sessions by question or window. Indexed text size can underestimate raw conversation; size the selected records. The agent writes one file per session and returns only the file paths.
 
 ---
 
 You are digesting chat sessions that produced part of a branch, to recover what the author intended and why. The final code is at `<orig>` in `<repo>`; the paths that survive there are listed in `<paths-file>`. The concern under consideration is `<hypothesis>`. Answer `<questions>` fully; record other deliberation you find as well.
 
-For each session id, run:
-
-    python3 <sessions.py> transcript <session-id> --paths <paths-file>
-
-That transcript is everything you may read from the session, plus any artifact under its `## Files` heading (read `.md` and `.tsv` files there; they often hold a decisions trail or handoff). A turn marked `touched:` first edited those surviving paths.
+Load the supplied `session-discovery` skill and the reference for each assigned source. Read the assigned conversation windows, follow relevant artifacts and delegated-session records within that scope, and use the surviving paths to connect deliberation to the final change. When the source supports first-touch annotations, use them as leads; verify later edits separately when they matter. If the assigned scope omits a reply or artifact needed to settle a question, report the gap rather than inferring the outcome.
 
 Recover the deliberation, not a log of what was decided when. The output is read later by someone writing commit messages and documentation who needs to explain why the code is shaped this way; they will not reopen the transcript. The assistant's statements carry most of the reasoning: what a change is for, which alternatives were weighed, what rejected each, what changed its mind. The user's replies are verdicts and corrections. Read each assistant turn with the user message that follows it.
 
-Write `<output-dir>/<session-id>.md`, one entry per question the session worked out, grouped by topic:
+Write `<output-dir>/<source>-<session-id>.md`, one entry per question the session worked out, grouped by topic:
 
 ```markdown
-# <session summary> — <session-id>
-window: <first turn timestamp> → <last turn timestamp>
+# <session summary> — <source>:<session-id>
+window: <first timestamp> → <last timestamp>
+records: <file/artifact paths and entry IDs or turns read>
 
 ## <Question, as a short phrase>
 Question: <what had to be decided and why it arose>
