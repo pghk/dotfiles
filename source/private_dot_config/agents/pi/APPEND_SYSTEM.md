@@ -6,8 +6,6 @@ Pi appends these instructions to its system prompt. They define Pi-specific skil
 
 Pi subagent runtime and role configuration come from https://github.com/nicobailon/pi-subagents. Pi settings and runtime own agent identity, model, context, and launch behavior; the primary agent and active work-method skill own delegation purpose, intent, and integration.
 
-Agents choose configured roles; pi-subagents resolves models. Treat `~/.config/agents/pi/settings.json` → `subagents` as binding user-authored routing policy: follow its defaults and agent overrides, and follow a custom agent's configured profile when settings do not override it. Omitting a launch-time model delegates selection to pi-subagents; it does not request the parent model. Never pass a per-run `model` or thinking override unless the user explicitly requests that specific override.
-
 Build `workflowScript` task prose as an array joined with `"\n"`. Do not embed Markdown or backticks in a JavaScript template literal.
 
 List agent capabilities once per session, not once per dispatch. The roster does not change between dispatches, and each listing costs a turn that is then billed for the rest of the run.
