@@ -1,6 +1,6 @@
 # pi-subagents records
 
-Load this reference when delegated work, saved reports or parent/child relationships matter. It describes the optional `pi-subagents` extension installed with this pi configuration. Read existing files directly from any harness; runtime management tools are session-scoped and are not required for historical access. The extension also supports external-CLI agents and generic commands, so confirm the launch and transcript format before applying native pi parsing.
+The optional `pi-subagents` extension links delegation runs to conversations and saved outputs. Existing files are readable from any harness; session-scoped runtime management tools are not required. External-CLI agents and generic commands can have another transcript format, so establish the format before applying native pi parsing.
 
 ## Resolve a run to its conversation
 
@@ -21,31 +21,14 @@ Start in the parent session:
 2. Inspect `custom_message` entries with `customType: "subagent-notify"`. Their `details.runs` rows carry run identity and saved-location hints. Where `sessionLabel` is `"Session file"`, `sessionValue` supplies the saved session path; inspect its header to establish the format. Other labels can describe a different artifact.
 3. Follow those exact paths. For an async run, read `status.json` under `asyncDir`; a running child's path can be in `steps[].sessionFile`, and a completed run can also have top-level `sessionFile`. `outputFile` and per-result paths lead to saved reports. Preserve the native header's ID separately from the status object's session/run fields.
 
-This lists completion references without emitting the parent conversation. Pass a run ID to select it, or an empty string for all recorded completions:
+List completion references without emitting the parent conversation:
 
 ```sh
-python3 - '<parent-session-file>' '<run-id-or-empty-string>' <<'PY'
-import json
-import sys
-path, selected = sys.argv[1:]
-with open(path, encoding='utf-8-sig') as stream:
-    for number, line in enumerate(stream, 1):
-        try:
-            entry = json.loads(line)
-        except ValueError as error:
-            print(f'{path}:{number}: {error}', file=sys.stderr)
-            continue
-        if entry.get('type') != 'custom_message' or entry.get('customType') != 'subagent-notify':
-            continue
-        for run in entry.get('details', {}).get('runs', []):
-            if selected and run.get('runId') != selected:
-                continue
-            print(json.dumps(dict(line=number, entry=entry['id'],
-                **{key: run.get(key) for key in ('runId', 'agent', 'status', 'asyncDir', 'sessionLabel', 'sessionValue')})))
-PY
+python3 scripts/pi/sessions.py runs '<parent-session-file>'
+python3 scripts/pi/sessions.py runs '<parent-session-file>' --run-id '<run-id>'
 ```
 
-A missing completion notice leaves the tool receipt, native session and other artifacts as discovery routes; it does not establish that no child ran.
+The reader uses standard-library Python and explicit paths, with no pi runtime or environment requirement. It emits JSONL locators and saved-location hints; `runs --help` defines the filter. Missing completion notices leave tool receipts, native sessions and other artifacts as discovery routes, not evidence that no child ran.
 
 ## Native child sessions and inherited context
 
@@ -56,7 +39,7 @@ Common layouts beside a parent named `<parent-stem>.jsonl` are:
 <parent-dir>/<parent-stem>/forks/<run-id>/<timestamp>_<session-id>.jsonl
 ```
 
-Explicit session-directory settings and headless launches can place them elsewhere. Returned paths govern discovery; the directory layout is a fallback. Recursive header inventory from the pi reference includes these nested native files.
+Explicit session-directory settings and headless launches can place them elsewhere. Returned paths govern discovery; the directory layout is a fallback. The reader's recursive `list --sessions-dir <root>` includes nested native files.
 
 The child's header records the launching file as `parentSession`; nested children point to their immediate parent. A fresh-context child can have that link without inherited conversation. A fork starts from a selected parent lineage. Context preparation can transform inherited blocks, so compare record identities and the recorded launch context rather than assuming byte-identical copies. Classify parent messages as inherited context, not a second performance of the work.
 
@@ -78,4 +61,4 @@ Workflow receipts can lead to `<temp-root>/chain-runs/<workflow-id>/` or project
 
 Run artifacts have retention policies. One-shot async result files are consumed after notification, and replay/output archives are temporary. Missing metadata limits recoverability; it does not negate an existing native session. Status/receipt usage can aggregate calls also present in native child sessions, so account for one representation of those calls. Parent session totals alone can omit background child usage.
 
-Format authority is the installed extension's `docs/observability.md`, with native fork/artifact layout in `src/shared/fork-context.js` and `src/shared/artifacts.js`. Here the package is under `~/.config/agents/pi/npm/node_modules/pi-subagents`. These access recipes have manual verification; this skill's automated tests cover the daily collector, not extension retention or artifact lifecycles.
+Format authority is the installed extension's `docs/observability.md`, with native fork/artifact layout in `src/shared/fork-context.js` and `src/shared/artifacts.js`. Here the package is under `~/.config/agents/pi/npm/node_modules/pi-subagents`. The reader's automated tests cover completion extraction and filtering, including resumed run IDs sharing one native session. Extension retention and artifact lifecycles remain outside that suite.

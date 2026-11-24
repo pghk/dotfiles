@@ -1,6 +1,6 @@
 ---
 name: session-discovery
-description: "Find and read past agent sessions across harnesses. Use when searching conversation history or gathering session evidence."
+description: "Find and read past agent sessions and delegated-run records across harnesses. Use when searching conversation history or gathering session evidence."
 ---
 
 # Session discovery
@@ -9,12 +9,14 @@ Access session records independently of the harness running the agent. The calle
 
 ## Sources
 
-Check each source in scope, then load its reference when locating or reading its records. With no source restriction, check both. A missing default location calls for the reference's storage-discovery steps before declaring the source unavailable.
+Check each source in scope. With no source restriction, check both. Use the access methods below; a missing default location calls for that source's storage-discovery reference before declaring it unavailable.
 
 | Source | Availability hints | Access reference |
 | --- | --- | --- |
-| pi | `~/.config/agents/pi/sessions/`, or configured session storage | [references/pi.md](references/pi.md) |
+| pi | `~/.config/agents/pi/sessions/`, or configured session storage | [scripts/pi/sessions.py](scripts/pi/sessions.py): `list`, `search`, `read`, `runs` (`--help`) |
 | Copilot CLI | `~/.copilot/session-state/` or `~/.copilot/session-store.db` | [references/copilot.md](references/copilot.md) |
+
+The pi reader uses standard-library Python and explicit paths from any harness. Run `python3 scripts/pi/sessions.py --help` for routine access. Load [references/pi.md](references/pi.md) for storage configuration, native-record fields, branch/context reconstruction, accounting or daily collection. Load [references/pi-subagents.md](references/pi-subagents.md) for pi delegated work, saved reports or parent/child run relationships; `runs` extracts recorded completion references.
 
 Run bundled commands from this skill's directory, or resolve their paths absolutely. Each source retains its native records and access methods.
 
