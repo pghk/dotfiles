@@ -1,10 +1,10 @@
 # History review brief
 
-Send this brief to one sub-agent after the tree matches `<orig>`, with the repository root, the block's first and last commit, and the settled concern (statement, intent). The agent returns the report in chat; it edits nothing.
+Send this brief to one sub-agent after the tree matches `<orig>`, with the repository root, the block's first and last commit, and the agreed aim. The agent returns the report in chat; it edits nothing.
 
 ---
 
-You are reviewing the messages of a consolidated block. The commits `<first>^..<last>` in `<repo>` carry one concern: `<statement>`, for this intent: `<intent>`. Their content is already verified.
+You are reviewing the messages of a consolidated block. The commits `<first>^..<last>` in `<repo>` carry one aim: `<aim>`. The consolidation left the range's final tree unchanged.
 
 For each commit, in order, run `git show --stat --format=fuller <sha>` and read the message with the stat. Read a file's diff (`git show <sha> -- <path>`) only when the stat alone cannot settle a check below.
 
@@ -12,8 +12,8 @@ Report under these headings, each item one line naming the commit by subject. Le
 
 **Message against content.** The body explains behavior the diff does not contain, or the subject names a change the stat does not show.
 
-**Reason missing.** The body states what the commit does but not the reason the intent gives for it, or states a weaker reason.
+**Reason missing.** The body states what the commit does but not the reason the aim gives for it, or states a weaker reason.
 
 **Conflated.** The subject cannot name the commit's change without joining two effects.
 
-Do not review code quality or correctness; the tests did that. Do not propose rewording beyond naming the gap.
+Do not review code quality or correctness. Do not propose rewording beyond naming the gap.
