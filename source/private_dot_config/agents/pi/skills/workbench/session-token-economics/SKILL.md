@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Session Token Economics
 
-Sessions are JSONL under `~/.config/pi/sessions/<encoded-cwd>/`, one file per session plus `forks/` and per-child transcripts. Records with `type: "message"` carry `role` of `assistant`, `user`, or `toolResult`. A `toolResult` names its `toolName` and content; its arguments live on the matching `toolCall` in the preceding assistant message.
+Sessions are JSONL under `$PI_CODING_AGENT_DIR/sessions/<encoded-cwd>/`, one file per session plus `forks/` and per-child transcripts. Records with `type: "message"` carry `role` of `assistant`, `user`, or `toolResult`. A `toolResult` names its `toolName` and content; its arguments live on the matching `toolCall` in the preceding assistant message.
 
 ## The model
 

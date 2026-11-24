@@ -245,7 +245,7 @@ def render(report):
 def main():
     parser = argparse.ArgumentParser(
         description="Measure where a Pi session's billed prompt tokens go.",
-        epilog="Example: token-economics ~/.config/pi/sessions/*/2026-*.jsonl --json",
+        epilog="Example: token-economics $PI_CODING_AGENT_DIR/sessions/*/2026-*.jsonl --json",
     )
     parser.add_argument("sessions", nargs="+", help="session JSONL file(s)")
     parser.add_argument("--json", action="store_true", help="emit JSON instead of a report")
