@@ -15,9 +15,20 @@ A squash workflow that concatenates prior commit messages (separated by blank li
 
 None of that concatenated text is reliable evidence of what the commit _currently_ contains. It may describe an intermediate state from before later commits in the same squash altered it further, or — worse — reference an entirely different, abandoned line of development that this branch's history never actually contained.
 
-## The core rule: rediscover, don't edit
+## The core rule: the diff for the effect, a source for the reason
 
-For every commit in the range, read its actual diff (`git show <hash>`) first and compose the new message from that. Do not start from the old message and trim/merge it — editing pulls forward stale claims disguised as prose. Write each message as if seeing the diff for the first time, following every rule in the commit skill (imperative subject, ticket prefix instead of emoji, no diff-as-inventory body, bug fixes lead with the observable failure and its trigger).
+For every commit in the range, read its actual diff (`git show <hash>`) first and state what the commit does from that. Do not start from the old message and trim/merge it — editing pulls forward stale claims disguised as prose. Write the effect as if seeing the diff for the first time, following every rule in the commit skill (imperative subject, ticket prefix instead of emoji, no diff-as-inventory body, bug fixes lead with the observable failure and its trigger).
+
+The diff cannot say why. Take each reason from a source, and keep it only when it still applies to the final diff:
+
+- the brief for the range, when [identify-aim](../../workbench/history/identify-aim/SKILL.md) produced one: state how the commit serves the aim;
+- the commit's existing message, as testimony for the reason and never for the effect;
+- a session lookup for that commit, as [conventions](../../workbench/history/conventions.md) describes;
+- the user.
+
+When no source gives a reason, write the effect only.
+
+For a range of more than a few commits, draft each message in its own sub-agent: pass the repository, the sha, the brief, and the paths of this skill and the commit skill. It returns the message text.
 
 ## Known failure mode: fabricated provenance
 
@@ -44,7 +55,7 @@ Same scrutiny applies to cited commit hashes used as regression provenance (`183
 
 - One final message per commit: subject + body reflecting the _current_ diff only. Never itemize every changed method/state as a list — state the organizing principle and the property that follows from it, naming at most one or two symbols as examples (the commit skill's inventory rule).
 - Subject: `<TICKET-KEY> <Imperative summary>`, replacing the emoji entirely — same grammar as a gitmoji subject, just a different prefix token. Still capped at 72 chars, ideally ≤50. The ticket key is provided per range — it won't always be `RAV-15948` — so confirm which key applies before starting.
-- Emoji sub-lines inside the old message are former standalone commit subjects, only useful as a pointer to _which_ earlier change to go re-derive from the diff — never carry their wording forward verbatim.
+- Emoji sub-lines inside the old message are former standalone commit subjects, only useful as a pointer to _which_ earlier change to go re-derive from the diff, and to the reason that change was made — never carry their wording forward verbatim.
 
 ## Mechanical workflow
 
