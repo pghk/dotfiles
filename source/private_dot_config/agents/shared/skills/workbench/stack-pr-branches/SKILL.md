@@ -1,6 +1,6 @@
 ---
 name: stack-pr-branches
-description: Split a clean branch into stacked PR branches with ticket-key commit messages, then write each PR's description and the stack's QA plan. Use after consolidate-concern, before publishing.
+description: Split a clean branch into stacked PR branches with ticket-key commit messages, then write each PR's description and the stack's QA plan. Use once the branch's history is clean, before publishing.
 disable-model-invocation: true
 ---
 

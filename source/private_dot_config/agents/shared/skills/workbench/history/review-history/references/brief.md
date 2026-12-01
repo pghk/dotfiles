@@ -1,10 +1,12 @@
 # History review brief
 
-Send this brief to one sub-agent after the tree matches `<orig>`, with the repository root, the block's first and last commit, and the agreed aim. The agent returns the report in chat; it edits nothing.
+Send this brief to one sub-agent with the repository root, the commits to review in order, and the brief for the range when one exists. The agent returns the report in chat; it edits nothing.
 
 ---
 
-You are reviewing the messages of a consolidated block. The commits `<first>^..<last>` in `<repo>` carry one aim: `<aim>`. The consolidation left the range's final tree unchanged.
+You are reviewing the messages of rewritten commits in `<repo>`: `<shas>`. The rewrite left the range's final tree unchanged.
+
+`<brief>` states the range's aim, each commit's relation to it, and the boundaries the user settled. Treat a settled boundary as decided: do not report a grouping or separation it covers. When no brief is given, skip the check that needs the aim.
 
 For each commit, in order, run `git show --stat --format=fuller <sha>` and read the message with the stat. Read a file's diff (`git show <sha> -- <path>`) only when the stat alone cannot settle a check below.
 
