@@ -34,3 +34,6 @@ The `dotfiles` skill covers the general chezmoi workflow.
 Pi loads `AGENTS.md`, `APPEND_SYSTEM.md`, and extensions from `pi/`. GitHub
 Copilot CLI loads `AGENTS.md` with `copilot.instructions.md`; inspect its
 active sources with `copilot instruction list`.
+
+The evidence behind Pi's startup model and subagent role models is in the
+Obsidian vault note `Pi model routing.md`.
