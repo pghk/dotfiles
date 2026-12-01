@@ -1,6 +1,6 @@
 """Behavior of scripts/prune.py against fixture repositories.
 
-Run from the skill root: python3 -m unittest discover -s tests
+Run from the directory above: python3 -m unittest discover -s tests
 """
 import json
 import os

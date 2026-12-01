@@ -25,7 +25,7 @@ Write `/tmp/consolidate-<slug>/inventory.md`: one line per commit stating what i
 
 Run `git backup` and record the branch it prints as `<orig>`, the recovery point and the tree to match.
 
-Run `python3 scripts/prune.py <base>` (`--help`). It drops commits whose removal leaves the head tree unchanged and strips paths created and deleted within the range. Adopt its result with `git reset --keep <result>`, and reword each commit it reports as shrunk.
+Run `python3 ../history/scripts/prune.py <base>` (`--help`). It drops commits whose removal leaves the head tree unchanged and strips paths created and deleted within the range. Adopt its result with `git reset --keep <result>`, and reword each commit it reports as shrunk.
 
 Fold each change that corrects something an earlier commit in the range broke into that commit, once testimony or a reproduction shows it: in `git rebase -i <target>^`, move it after its target as a `fixup`. When the move conflicts, abort it and bring the entanglement to the user. Folding does not depend on the aim, so continue it during step 3 as evidence arrives.
 
@@ -38,7 +38,7 @@ This conversation is the main work. Open with a brief, informal guess that expla
 Relate each change to the aim: it implements the aim, extends it, corrects something it broke (fold it as in step 2), or is unrelated. A fix for a bug present at `<base>` is unrelated unless its effect serves the aim.
 
 - Split a commit whose changes have different relations: in one `git rebase -i <base>` stop, `git reset HEAD^`, then commit each part (stage by path, `git add -p`, or a line-level patch through `git apply --cached`).
-- Gather the block with `python3 scripts/gather.py <base> <block-sha>...` (`--help`) and adopt `gathered` with `git reset --keep <result>`. On `entangled`, split off the reported commit's part that serves the aim, or absorb it when the aim covers it, then rerun.
+- Gather the block with `python3 ../history/scripts/gather.py <base> <block-sha>...` (`--help`) and adopt `gathered` with `git reset --keep <result>`. On `entangled`, split off the reported commit's part that serves the aim, or absorb it when the aim covers it, then rerun.
 - Join commits that serve one effect until another merge would make a subject join two effects.
 
 Make each move as it is decided, then rewrite the message of every commit it changed, following [commit](../../writing/commit/SKILL.md). Make a move without asking when the evidence settles it, and report it. Bring a move to the user with a recommendation when the evidence leaves it open or it turns on intent.
