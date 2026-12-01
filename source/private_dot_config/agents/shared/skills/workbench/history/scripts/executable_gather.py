@@ -124,9 +124,10 @@ def advance(replay, seq, first, end):
     return seq, first, end, None
 
 
-def recommit(source, tree, parent):
-    """Commit tree on parent with source's author and message."""
+def recommit(source, tree, parent, message=None):
+    """Commit tree on parent with source's author and, unless given, its message."""
     name, email, date, msg = git("log", "-1", "--format=%an%x00%ae%x00%aI%x00%B", source).stdout.split("\x00", 3)
+    msg = message or msg
     env = {"GIT_AUTHOR_NAME": name, "GIT_AUTHOR_EMAIL": email, "GIT_AUTHOR_DATE": date}
     r = subprocess.run(["git", "commit-tree", tree, "-p", parent, "-F", "-"], input=msg,
                        capture_output=True, text=True, env={**os.environ, **env})
