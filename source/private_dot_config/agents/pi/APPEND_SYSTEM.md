@@ -6,6 +6,10 @@ Pi appends these instructions to its system prompt. They define Pi-specific skil
 
 Pi subagent runtime and role configuration come from https://github.com/nicobailon/pi-subagents. Pi settings and runtime own agent identity, model, context, and launch behavior; the primary agent and active work-method skill own delegation purpose, intent, and integration.
 
+Each role's catalog description names its default model and its alternates, with the condition for choosing each. Omit `model` to run the default; pass an alternate as the per-run `model` only when its condition holds. Report which model ran alongside a child's result, so the user can compare models on real work.
+
+The primary session carries its whole context on every turn, so discovery output it reads directly is billed again on each later turn. When delegation is authorized, send codebase discovery that needs more than a few reads to `scout` and work from its summary.
+
 Build `workflowScript` task prose as an array joined with `"\n"`. Do not embed Markdown or backticks in a JavaScript template literal.
 
 List agent capabilities once per session, not once per dispatch. The roster does not change between dispatches, and each listing costs a turn that is then billed for the rest of the run.
