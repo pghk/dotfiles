@@ -31,4 +31,4 @@ Run their tests from this directory with `python3 -m unittest discover -s tests`
 
 ## Neighboring work
 
-Moving commits to another branch, rebasing onto a base that has moved, and deleting finished branches are separate tasks. [stack-pr-branches](../stack-pr-branches/SKILL.md) splits a finished series into pull requests.
+Moving commits to another branch, rebasing onto a base that has moved, and deleting finished branches are separate tasks. Once a branch or stack is ready, [describe-changeset](../../writing/describe-changeset/SKILL.md) writes PR descriptions and [plan-qa](../../writing/plan-qa/SKILL.md) writes the QA plan.
