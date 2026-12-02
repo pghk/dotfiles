@@ -6,6 +6,7 @@ Skills for reshaping a branch's commits before review. Each one produces a singl
 
 | Skill | Outcome | Rewrites | Needs the brief |
 | --- | --- | --- | --- |
+| [prepare-for-pr](prepare-for-pr/SKILL.md) | End-to-end PR or stacked-PR prep composing the skills below through user checkpoints | Yes | Builds and uses it |
 | [inventory-commits](inventory-commits/SKILL.md) | What each commit does, its size, and the earlier commit it adds to | No | No |
 | [identify-aim](identify-aim/SKILL.md) | The brief: the range's aim, each commit's relation to it, and the boundaries the user settled | No | Produces it |
 | [fold-superseded](fold-superseded/SKILL.md) | Reversed, corrected and completed work appears once, in the commit that introduced it | Yes | No |
