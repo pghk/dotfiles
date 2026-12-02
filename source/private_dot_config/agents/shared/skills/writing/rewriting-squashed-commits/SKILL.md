@@ -63,10 +63,10 @@ Same scrutiny applies to cited commit hashes used as regression provenance (`183
 2. For each commit, read the diff and draft a new message file. Wrap it with `../commit/wrap-commit-message.py` (handles Unicode-aware line lengths — plain `fmt`/`awk` misjudge width once a message has an em dash or other multibyte character, and `fmt -s` silently inserts double spaces after sentences).
 3. Name the drafted files so they sort oldest-commit-first (`01.txt`, `02.txt`, ...) — `git log --reverse --format='%H %s' <range>` gives that order. Run `bulk-reword.sh <base> <messages-dir>` (bundled with this skill) to apply them in one rebase pass instead of responding to N interactive prompts. It refuses to run if the file count doesn't match the commit count.
    - This assumes a straight reword pass with no reordering/dropping. If you need to reorder or drop commits in the same pass, match each message to its commit by the _original_ first-line subject instead of by position — position breaks the moment the todo list order changes.
-4. Verify before declaring done:
+4. Verify before declaring done — `bulk-reword.sh` runs these checks automatically (plus a pre-flight check rejecting `#`-leading lines that `rebase` `strip` cleanup would drop); run them manually after any non-scripted reword:
    - Commit count unchanged: `git log --format='%H' <base>..HEAD | wc -l`
-   - Diffstats align 1:1, old to new, in the same order — for each position, compare `git show --stat --format='' <old>` against `git show --stat --format='' <new>`; a set match isn't enough, since a squash can reorder.
-   - Tree is byte-identical: `git rev-parse <old-tip>^{tree} <new-tip>^{tree}` — only the messages should have changed.
+   - Diffstats align 1:1, old to new, in the same order — compare `git show --stat --format=''` per position
+   - Tree is byte-identical: `git rev-parse <old-tip>^{tree} <new-tip>^{tree}`
 5. Only after the rebase completes, point a backup branch at the hash you recorded in step 1, if you want one for convenience.
 
 ## Common mistakes
