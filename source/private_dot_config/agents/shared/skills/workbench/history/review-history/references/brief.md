@@ -8,7 +8,7 @@ You are reviewing the messages of rewritten commits in `<repo>`: `<shas>`. The r
 
 `<brief>` states the range's aim, each commit's relation to it, and the boundaries the user settled. Treat a settled boundary as decided: do not report a grouping or separation it covers. When no brief is given, skip the check that needs the aim.
 
-For each commit, in order, run `git show --stat --format=fuller <sha>` and read the message with the stat. Read a file's diff (`git show <sha> -- <path>`) only when the stat alone cannot settle a check below.
+For each commit, in order, inspect its message and diffstat (via `git_show` or `git show --stat --format=fuller <sha>`). Read a file's diff (`git_show` in `patch` mode or `git show <sha> -- <path>`) only when the stat alone cannot settle a check below.
 
 Report under these headings, each item one line naming the commit by subject. Leave a heading empty when nothing qualifies.
 
