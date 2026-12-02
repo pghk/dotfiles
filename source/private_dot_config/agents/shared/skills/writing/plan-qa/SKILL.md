@@ -24,17 +24,22 @@ Then read each commit's message and diff. The diff tells you what changed; the m
 
 Read the views and routes involved, not just the controllers. What the user sees is decided in the template.
 
-## Establish what's reachable
+## Establish what's reachable and already covered
 
-Before sorting changes into kinds, ask or confirm which surfaces a real user can reach today — live routes, flags already promoted — versus what sits behind a gate and is still under construction. Scope every check below to the reachable surface. For anything still gated and unfinished, add one short paragraph describing what's there, including known rough edges (a control that isn't wired up yet, a link that errors), so a tester who stumbles onto it isn't surprised — but write no checks against it. It isn't part of the product yet.
+Before sorting changes into kinds, confirm two things:
+
+- **Reachable surface:** which routes and flags a real user can reach today versus what sits behind a gate and is still under construction. Scope every check below to the reachable surface. For anything still gated and unfinished, add one short paragraph describing what's there, including known rough edges (a control that isn't wired up yet, a link that errors), so a tester who stumbles onto it isn't surprised — write no checks against it.
+- **Existing coverage:** what automated browser tests or visual-diff artifacts (such as before/after gallery captures) already cover the branch. When visual captures are supplied, summarize intentional visual shifts in a brief upfront note so a tester scanning them doesn't file false defects, and write no manual steps for static visual changes the captures already show.
 
 ## Sort every change into one of four kinds
 
-**New behaviour.** State what the tester should now see, in their words. Give them the case that proves it, not just the happy path.
+A manual step's job is to catch broken functionality or harmed UX, not to confirm that an intended improvement looks as coded. Gate every active check on whether a live defect would harm a real user flow in a way automated tests and visual captures cannot catch.
 
-**Changed behaviour.** Give both the old and the new expectation. Testers who know the application will otherwise report the new behaviour as a bug.
+**New or changed behaviour with breakage risk.** Include a step only when failure would break a flow, lose feedback, or harm accessibility or interaction. Give both the old and new expectation when a tester who knows the app might otherwise report the new behaviour as a bug, and state the failure to watch for.
 
-**Touched but unchanged.** Refactors, renames, retargeted forms. There is nothing to verify, only something to catch. Name the shape the failure would take — "the sign-in does nothing, errors, or lands somewhere unexpected" — so the tester knows what they are watching for. Each step looks for that failure shape with the least action that would reveal it. Anything a step checks beyond that shape tests the application, not the branch.
+**Low-risk polish or intentional visual shift.** Write no step to confirm the improvement landed. Mention it in a short upfront note only if a tester comparing screens might otherwise report it as a defect.
+
+**Touched but unchanged.** Refactors, renames, removed styles or classes, retargeted forms, third-party callbacks, and uncaptured pages. There is nothing to verify, only something to catch. Name the shape the failure would take — "the sign-in does nothing, errors, or lands somewhere unexpected" — so the tester knows what they are watching for. Each step looks for that failure shape with the least action that would reveal it. Anything a step checks beyond that shape tests the application, not the branch.
 
 **Invisible.** Produces no observable difference. Write no step. Silence here is what makes room for the checks that matter.
 
@@ -80,6 +85,7 @@ Ask for an observation only where the outcome is genuinely unpredictable in adva
 ## Keep out
 
 - Steps that restate the commit messages.
-- Anything already covered by automated tests, unless the browser is the only place the assumption can fail.
+- Anything already covered by automated tests or before/after visual captures, unless live browser interaction is the only place the failure can appear.
+- Checks that merely confirm an intended improvement looks as coded when nothing meaningful breaks if it is off.
 - Requests to read logs, inspect data, or check infrastructure.
-- Coverage for its own sake. Every step earns its place by being able to fail.
+- Coverage for its own sake. Every step earns its place by being able to catch real harm.
