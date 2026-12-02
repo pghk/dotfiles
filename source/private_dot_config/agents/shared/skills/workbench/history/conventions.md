@@ -14,7 +14,7 @@ Blame, shared paths, shared selectors and the output of `superseded.py` only poi
 
 ## Session lookup
 
-Look sessions up one question at a time, when a specific question about a change arises. Dispatch a sub-agent with the question, the repository, the commits or symbols involved, and the path of [session-discovery](../../session-discovery/SKILL.md). It returns the answer with the quoted evidence and its session reference, or reports that the sessions do not say. Any session that touched the range may hold the reason, including earlier rewrite sessions.
+Look sessions up one question at a time, when a specific question about a change arises. Dispatch a sub-agent with the question, the repository, the commits or symbols involved, the active session ID or date to exclude, and the path of [session-discovery](../../session-discovery/SKILL.md). Require it to check every available harness source before reporting that the sessions do not say. It returns the answer with the quoted evidence and its session reference. Any earlier session that touched the range may hold the reason, including earlier rewrite sessions.
 
 ## The brief
 
@@ -34,7 +34,7 @@ A rewrite changes the sha of every commit after the one it touched. Resolve a br
 These hold for every process that rewrites a range.
 
 1. Start from a clean working tree. Run `git backup` and record the branch it prints as `<orig>`. It is the recovery point and the tree to match; leave it in place when the work ends.
-2. Make one rewrite at a time. Adopt a script's `result` with `git reset --keep <result>`. Run any rebase as `GIT_EDITOR=true git -c rebase.updateRefs=false rebase ...`, which keeps `<orig>` where it is.
+2. Make one rewrite at a time. Adopt a script's `result` with `git reset --keep <result>`. Run any rebase as `GIT_EDITOR=true git -c rebase.updateRefs=false -c rerere.enabled=false rebase ...`, which keeps `<orig>` where it is and prevents `git rerere` from replaying stale conflict resolutions.
 3. After every rewrite, `git diff <orig> HEAD` prints nothing. When it prints a difference, return to the last state that matched before doing anything else.
 4. Reword each commit whose content changed so its message is true of its diff, following [rewriting-squashed-commits](../../writing/rewriting-squashed-commits/SKILL.md).
 

@@ -15,7 +15,7 @@ Use the inventory already in this conversation for the range, or produce one by 
 
 ## 2. Agree the aim
 
-This conversation is the main work. Open with a brief, informal guess that explains the inventory: "It looks like you reworked *mechanism* so that *problem* was solved, and extended it to *scope*; the rest looks like *what the remainder is*. Is that right?"
+This conversation is the main work. Before opening, read any notes under `.notes/<concern>/` and any spec or glossary files touched in the range as context (treating the user as authority where notes are stale). Open with a brief, informal guess that explains the inventory: "It looks like you reworked *mechanism* so that *problem* was solved, and extended it to *scope*; the rest looks like *what the remainder is*. Is that right?"
 
 Refine it over as many rounds as it takes. Test each slot against the inventory entries it does not explain, and look sessions up to check a slot. The step ends when the user agrees the aim.
 
