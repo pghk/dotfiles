@@ -11,9 +11,9 @@
 # the body (run them through wrap-commit-message.py first — see the
 # commit skill).
 #
-# Runs the rebase with rebase.updateRefs and rerere disabled, checks for
-# `#`-leading lines before starting, and verifies commit count, 1:1
-# ordered diffstats, and identical final tree after the rebase.
+# Inherits Git's ref-update setting and disables rerere. Checks for
+# `#`-leading lines before starting, then verifies commit count, ordered
+# diffstats, and the final tree after the rebase.
 
 set -euo pipefail
 
@@ -79,7 +79,7 @@ echo 0 > "$BULK_REWORD_COUNTER"
 
 GIT_SEQUENCE_EDITOR="python3 $skill_dir/mark-all-reword.py" \
 GIT_EDITOR="python3 $skill_dir/apply-next-message.py" \
-  git -c rebase.updateRefs=false -c rerere.enabled=false rebase -i "$base"
+  git -c rerere.enabled=false rebase -i "$base"
 
 post_commits="$(git rev-list --count "$base"..HEAD)"
 post_tree="$(git rev-parse 'HEAD^{tree}')"

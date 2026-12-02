@@ -59,7 +59,7 @@ Same scrutiny applies to cited commit hashes used as regression provenance (`183
 
 ## Mechanical workflow
 
-1. Identify the range (`<base>..HEAD`). Record the current tip's raw hash before touching anything — **do not rely on a same-named backup branch**: `git rebase --update-refs` (on by default) drags any branch pointing into the rewritten range forward with the rewrite, silently defeating a backup made moments earlier. Either capture the hash alone (`git rev-parse HEAD`), or run the rebase with `-c rebase.updateRefs=false` (the bundled script does this for you).
+1. Identify the range (`<base>..HEAD`). Pin the original tip and identify which branch refs should follow the rewrite using [Rewriting](../../workbench/history/conventions.md#rewriting).
 2. For each commit, read the diff and draft a new message file. Wrap it with `../commit/wrap-commit-message.py` (handles Unicode-aware line lengths — plain `fmt`/`awk` misjudge width once a message has an em dash or other multibyte character, and `fmt -s` silently inserts double spaces after sentences).
 3. Name the drafted files so they sort oldest-commit-first (`01.txt`, `02.txt`, ...) — `git log --reverse --format='%H %s' <range>` gives that order. Run `bulk-reword.sh <base> <messages-dir>` (bundled with this skill) to apply them in one rebase pass instead of responding to N interactive prompts. It refuses to run if the file count doesn't match the commit count.
    - This assumes a straight reword pass with no reordering/dropping. If you need to reorder or drop commits in the same pass, match each message to its commit by the _original_ first-line subject instead of by position — position breaks the moment the todo list order changes.
@@ -67,7 +67,7 @@ Same scrutiny applies to cited commit hashes used as regression provenance (`183
    - Commit count unchanged: `git log --format='%H' <base>..HEAD | wc -l`
    - Diffstats align 1:1, old to new, in the same order — compare `git show --stat --format=''` per position
    - Tree is byte-identical: `git rev-parse <old-tip>^{tree} <new-tip>^{tree}`
-5. Only after the rebase completes, point a backup branch at the hash you recorded in step 1, if you want one for convenience.
+   - Branch refs point to their expected tips; verify separately from the script's tree checks.
 
 ## Common mistakes
 
@@ -76,6 +76,5 @@ Same scrutiny applies to cited commit hashes used as regression provenance (`183
 | Editing the old squashed message instead of re-reading the diff | Start from `git show`, not the old text |
 | Citing a method/commit without checking it's reachable from HEAD | `git merge-base --is-ancestor` before citing anything |
 | Listing every renamed/added method as the body | State the organizing principle + example, not the inventory |
-| Trusting a backup branch made before the rebase | Record the raw hash, or use `-c rebase.updateRefs=false` |
 | Hand-wrapping with `fmt`/`awk` | Use `wrap-commit-message.py`; byte-based tools miscount em dashes and other multibyte characters |
 | Assuming diffstat _sets_ match | Confirm 1:1 order, not just membership — a squash can reorder |

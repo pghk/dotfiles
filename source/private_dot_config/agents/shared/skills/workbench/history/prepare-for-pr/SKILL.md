@@ -20,7 +20,7 @@ Wait for the user to confirm the bands, branch naming, and any paths to drop, th
 
 ## 3. Consolidate, drop, and reorder
 
-Start from a clean working tree, run `git backup` and record `<orig>` per [conventions](../conventions.md).
+Pin `<orig>` and identify the refs that should follow the rewrite per [conventions](../conventions.md#rewriting).
 
 - Run [fold-superseded](../fold-superseded/SKILL.md) to find prunable paths, superseded pairs, and completions.
 - Apply [group-commits](../group-commits/SKILL.md) within a band when joining small adjacent commits helps review.
@@ -38,7 +38,7 @@ Run [review-history](../review-history/SKILL.md) in a fresh context over all com
 
 ## 6. Mark PR branches and verify
 
-For a stacked PR, point one branch at each band's final tip (`git branch -f <branch> <tip>`), leaving `<orig>` untouched. Verify:
+For a stacked PR, check each branch against its band's final tip. Create missing branches and align any refs that did not land on the agreed tips. Verify:
 
 - each tip descends from the previous (`git merge-base --is-ancestor`);
 - `git diff <orig> HEAD` matches the agreed final tree (empty outside approved drops);

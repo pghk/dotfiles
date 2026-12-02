@@ -11,7 +11,7 @@ Apply **Rewriting** from [conventions](../conventions.md).
 
 ## 1. Choose the key
 
-- **Path or file set.** These need no brief. `GIT_EDITOR=true git -c rebase.updateRefs=false path-squash <path> <base>` squashes commits that change only files within `<path>`. `GIT_EDITOR=true git -c rebase.updateRefs=false smart-squash <base>` squashes commits that change exactly the same set of files. Skip to step 4 after either.
+- **Path or file set.** These need no brief. `GIT_EDITOR=true git -c rerere.enabled=false path-squash <path> <base>` squashes commits that change only files within `<path>`. `GIT_EDITOR=true git -c rerere.enabled=false smart-squash <base>` squashes commits that change exactly the same set of files. Skip to step 4 after either.
 - **Concern or feature.** These need the brief described in [conventions](../conventions.md). When the conversation holds none for this range, follow [identify-aim](../identify-aim/SKILL.md) first.
 
 ## 2. Decide the grouping

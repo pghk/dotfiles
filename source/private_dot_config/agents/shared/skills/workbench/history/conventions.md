@@ -33,9 +33,9 @@ A rewrite changes the sha of every commit after the one it touched. Resolve a br
 
 These hold for every process that rewrites a range.
 
-1. Start from a clean working tree. Run `git backup` and record the branch it prints as `<orig>`. It is the recovery point and the tree to match; leave it in place when the work ends.
-2. Make one rewrite at a time. Adopt a script's `result` with `git reset --keep <result>`. Run any rebase as `GIT_EDITOR=true git -c rebase.updateRefs=false -c rerere.enabled=false rebase ...`, which keeps `<orig>` where it is and prevents `git rerere` from replaying stale conflict resolutions.
-3. After every rewrite, `git diff <orig> HEAD` prints nothing. When it prints a difference, return to the last state that matched before doing anything else.
+1. Start from a clean working tree. Record the original tip as `<orig>` with `orig=$(git rev-parse HEAD)` and pin it with `git update-ref "refs/rewrites/$orig" "$orig"`. Leave this recovery ref in place; rebase updates branch refs, not recovery refs.
+2. Identify which branch refs should follow the rewrite. Inherit Git's ref-update configuration; agree on exceptions before rebasing. Make one rewrite at a time. Adopt a script's `result` with `git reset --keep <result>`. Run rebases as `GIT_EDITOR=true git -c rerere.enabled=false rebase ...` to prevent reuse of stale conflict resolutions.
+3. After every rewrite, verify the expected branch tips and that `git diff <orig> HEAD` prints nothing. When it prints a difference, return to the last state that matched before doing anything else.
 4. Reword each commit whose content changed so its message is true of its diff, following [rewriting-squashed-commits](../../writing/rewriting-squashed-commits/SKILL.md).
 
 Split a commit in one rebase stop: mark it `edit` in `git rebase -i <commit>^`, run `git reset HEAD^`, then commit each part. Stage a part by path, or by a line-level patch through `git apply --cached`. The part that keeps the original purpose keeps the original message (`git commit -C <commit>`).
