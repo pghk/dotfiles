@@ -7,87 +7,74 @@ disable-model-invocation: true
 
 # Describe Changeset
 
-Produce a PR description that helps reviewers understand what will happen on merge, what to look closely at, and what they need to do before or after merging.
+Write a PR description a reviewer can read in under a minute: what changes on merge, what escapes any gate, which decisions or risks need human eyes, and what must happen before or after merging.
 
-**Bitbucket/GitHub will include individual commit messages automatically.** Do not duplicate them. Focus on cross-cutting context that isn't captured in any single commit.
+**Bitbucket and GitHub already display commit messages and the diff.** Do not summarize either. Focus on cross-cutting context, blast radius, and judgment calls that are not obvious from reading the files.
 
----
+## Gather context
 
-## Phase 1: Gather context
+Read the range against the PR's actual base (`develop`, `main`, or the parent PR branch in a stack):
 
 ```bash
-git log origin/develop..HEAD --oneline
-git diff origin/develop..HEAD --stat
+git log <base>..HEAD --oneline
+git diff <base>..HEAD --stat
 ```
 
-Run the test suite before asking any questions — if something is broken, surface it so it can be fixed before composing the description.
+Skim the commit messages and key diffs to check proactively for:
 
-Skim a few key files to understand the shape of the change before asking questions. Enough to offer concrete answer choices.
+- **Gate and blast radius** — what guards the change, who is affected today, and which shared/ungated touchpoints escape the gate
+- **Routes / entry points** — added or removed HTTP endpoints, CLI commands, or scheduled jobs
+- **Environment variables & config** — new or changed runtime config (distinguish production vs. test-only)
+- **Schema / migrations** — whether any migration is production or test-only
+- **Dependencies & build changes** — new packages or build entry points and why they were added
+- **Test coverage** — which mechanics are already pinned by automated tests so you do not ask reviewers to re-verify them
 
----
+## Ask only what isn't in the repo
 
-## Phase 2: Ask questions
+Infer gates, routes, env vars, migrations, and local dev shortcuts from the codebase first. Ask **one question at a time**, and only for facts the repo cannot settle: unreleased companion PRs, external deployment ordering, rollout constraints, or target audience when ambiguous.
 
-Ask **one question at a time**. Useful things to establish:
+## Structure
 
-- Who is the audience? (team-wide, backend-focused, unfamiliar with the domain?)
-- Is this feature gated? If so, what turns it on and who controls that?
-- Are there deployment dependencies (migrations, companion PRs, config changes)?
-- Is any part of the diff a companion to something not yet merged?
-- Are there security-sensitive areas reviewers should verify rather than assume?
-- Are there known gaps, TODOs, or follow-on work to call out?
-- Is there a mock/dev shortcut reviewers can use to exercise the feature locally? (Only mention if not already covered in the docs.)
-
----
-
-## Phase 3: Checklist before writing
-
-For any PR introducing a new integration, service, or significant feature, check these areas proactively — don't wait to be asked:
-
-- **New routes** — list them with HTTP method, path, middleware, controller
-- **New environment variables** — check `config/services.php`, `.env.example`, any other config files touched. Table: variable, required/optional, purpose
-- **New database tables or schema changes** — note whether the migration here is test-only (e.g. Hub Artisan) vs. production (e.g. Admit Phinx)
-- **New npm/composer dependencies** — name them and state why they were added
-- **New Vite entry points or build changes** — note what gets compiled and when
-- **Feature flags / gates** — what condition must be true for the feature to be visible? Who controls it?
-
----
-
-## Phase 4: Structure
-
-Use the sections that apply. Omit sections that add no information.
+Use only the sections that add information. Omit empty sections. For stacked PRs, put shared facts (merge order, stack table, absence of migrations/deps/companion PRs) once at the top and do not repeat them in each PR.
 
 ### What is [feature]?
 
-One short paragraph. Required when the feature or external system is unlikely to be familiar to all reviewers. Skip if context is obvious.
+Two or three sentences max, only when reviewers are unlikely to know the feature or external system.
 
 ### What changes on merge
 
-Who is affected and under what conditions. Lead with the gate/guard if one exists — make it clear that nothing changes for unaffected users.
-
-State model, journey steps, or UX flow: **one line + link to docs**. Do not reproduce tables or diagrams that already exist in the docs.
+Lead with who is affected and what gates the change. If the PR is gated, explicitly call out any shared or ungated touchpoints that escape the gate. Link to project docs for domain models or architecture instead of summarizing them.
 
 ### New entry points
 
-Routes table. Note the BFF pattern, auth requirements, or other architectural constraints that aren't obvious from the route list alone.
+Compact table (method, path, handler, non-obvious constraint such as auth or redirect behavior).
 
 ### Deployment dependencies
 
-Call out anything that must land before this can be enabled in production: companion migrations, companion PRs, config values, feature flags.
+Companion PRs, production migrations, config values, or feature-flag steps required before enabling.
 
 ### New environment variables
 
-Table: `VARIABLE_NAME` | required/optional | purpose. Group by service if more than one service is involved.
+Table: `VARIABLE_NAME` | required/optional | purpose. Group by service when more than one is involved.
 
 ### Things worth a close look
 
-Targeted review requests — not a code tour. Frame each as: **what to look at** and **what to verify**. For security-sensitive code, state the intended mechanism and ask reviewers to verify it, rather than asserting it is correct.
+Only genuine **judgment calls, untested risks, intentional divergences from existing/legacy behavior, or deliberate scope deferrals**—1–2 lines each. Name the file or boundary and the specific decision or risk.
 
----
+### Local verification
+
+One command or URL, only when non-obvious and not already documented.
+
+## Keep out
+
+- Commit-by-commit recaps or bullet lists mirroring `git log`.
+- Code tours: narrating internal validation branches, helper/enum/trait names, or implementation details visible in the diff.
+- Generic review filler ("Verify ownership checks", "Verify failure handling", "Verify batch-loading invariants") on straightforward or already-tested code.
+- Repeated boilerplate across stacked PRs (restating middleware names, "no prod env vars", or gate rules in every PR).
+- First-person narration, hedging, or throat-clearing ("This PR adds…", "We decided…").
 
 ## Conventions
 
-- Save draft to session `files/` folder; paste into Bitbucket/GitHub manually
-- Keep the description skimmable: tables over prose lists where structure helps
-- Avoid apology, hedging, and throat-clearing ("this PR adds...", "we decided...")
-- Write in third-person imperative or neutral declarative — not first-person
+- Target ~100–250 words for a routine PR; keep bullets to 1–2 lines and prefer tables over prose lists.
+- Write in neutral declarative or third-person imperative.
+- Output directly in chat, or save to `.notes/<concern>/` when the user wants a durable draft on disk.
