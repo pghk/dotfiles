@@ -26,17 +26,21 @@ Ask the user, one question at a time, only for what no source settles: unrelease
 
 ## Write
 
-Open with a paragraph in which the change is the actor: what it enables, prevents, or changes, for whom (a family, a school, a developer, an operator), in terms they would recognize. Follow with why: the problem or goal it serves. A reviewer reading only that paragraph knows what merging does and why it is wanted.
+Open with a paragraph in which the change is the actor: what it enables, prevents, or changes, for whom, in terms they would recognize. Follow with why: the problem or goal it serves. A reviewer reading only that paragraph knows what merging does and why it is wanted.
 
-Then add only the sections that carry information:
+A change can affect two audiences, and each gets its own section:
 
-- **Behavior:** what users or callers can now do, or what now happens differently, grouped by outcome rather than by file or commit. Describe flows, not handlers.
+- **Behavior:** what the product's users (families, school staff, operators) can now do, see, or have happen differently, grouped by outcome rather than by file or commit. Each item names who experiences it. Markup, components, and styling are not behavior; describe what a user notices, or nothing.
+- **For developers:** when the change alters shared code, tooling, or conventions teammates build on, what their future work now does differently: what to use, what to stop using, what rule to follow. Name the components, classes, or commands they will reach for, and link the documentation that holds the full contract.
+
+Then add only the other sections that carry information:
+
 - **Decisions:** choices a reviewer might otherwise question: a departure from legacy or neighbouring behavior, a deliberate omission, or one approach taken over a credible alternative. One or two sentences each, naming the choice and the reason that decided it.
 - **Reach:** who sees the change on merge, what gates it, and every observable effect that escapes the gate or the stated scope, described as what a user or caller would see differ. Include shared behavior no automated test covers.
 - **Before or after merging:** companion PRs, production migrations, config values, environment variables, flag steps.
 - **Trying it:** one command or URL, only when not already documented.
 
-Name a file, class, or route only when it is the only way to say which thing is meant, or when the reviewer needs it to act. Link project documentation for standing contracts instead of restating them.
+Outside the developer section, name a file, class, or route only when it is the only way to say which thing is meant, or when the reviewer needs it to act. Link project documentation for standing contracts instead of restating them.
 
 For a stack, state the shared purpose, merge order, and stack-wide facts once at the top. Each PR then opens with what it contributes to that purpose.
 
@@ -51,6 +55,7 @@ For a stack, state the shared purpose, merge order, and stack-wide facts once at
 ## Check the draft
 
 - Read the opening paragraph alone. What merging does, and why, is clear without the diff.
+- Each behavior item names a user and what they experience. An item about components or markup moves to the developer section, rewritten as what a developer now does, or is removed.
 - For each claimed benefit or reason, name its source. Remove any without one.
 - If a sentence would fit another change touching the same files, it describes code rather than this change. Make it specific or remove it.
 - Every observable effect outside the stated scope or gate appears.
