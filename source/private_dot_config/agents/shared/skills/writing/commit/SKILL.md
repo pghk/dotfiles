@@ -98,7 +98,7 @@ A message routed through an editor — `rebase` reword/squash, or `git commit` w
 
 Drive a scripted reword from the commit's own identity — match the subject in the editor script, or keep an explicit hash-to-message mapping. Todo line numbers silently shift with the range's base and overwrite whichever commit occupies the position. Afterwards, check each rewritten message against that commit's diffstat rather than its subject. (Positional sequencing is safe instead, but only for a straight reword-only pass with no reordering/dropping — see the rewriting-squashed-commits skill.)
 
-`rebase --update-refs` (on by default under `rebase.updateRefs`) moves any branch pointing into the rewritten range, so a branch made just beforehand follows the rewrite instead of preserving it. Record the pre-rewrite SHA to return to.
+When rewriting a commit range, follow [Rewriting](../../workbench/history/conventions.md#rewriting): pin the original tip under `refs/rewrites/`, inherit Git’s ref-update setting, and verify the affected branch tips. Pass only the overrides the rewrite requires.
 
 `rebase --continue` opens an editor after a conflict even when no message is being changed, and blocks until it exits. Set `GIT_EDITOR=true` on any scripted invocation that can reach an editor, and `GIT_SEQUENCE_EDITOR` for `-i`.
 
